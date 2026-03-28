@@ -1,0 +1,356 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Overview of salary data and analytics{% endblock %}
+
+{% block content %}
+<!-- Quick Stats -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Total Reports -->
+    <div class="stat-card bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-blue-200 text-sm font-medium">Total Reports</p>
+                <p class="text-4xl font-bold mt-2">{{ total_reports|default:0 }}</p>
+                <p class="text-blue-200 text-sm mt-2">
+                    <i class="ri-arrow-up-line"></i> +{{ reports_7_days }} this week
+                </p>
+            </div>
+            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                <i class="ri-file-chart-line text-3xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Companies -->
+    <div class="stat-card bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-emerald-200 text-sm font-medium">Companies</p>
+                <p class="text-4xl font-bold mt-2">{{ total_companies|default:0 }}</p>
+                <p class="text-emerald-200 text-sm mt-2">
+                    <i class="ri-building-line"></i> Active in database
+                </p>
+            </div>
+            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                <i class="ri-building-2-fill text-3xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Average Salary -->
+    <div class="stat-card bg-gradient-to-br from-violet-600 to-violet-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-violet-200 text-sm font-medium">Avg Monthly Salary</p>
+                <p class="text-4xl font-bold mt-2">৳{{ salary_stats.avg_salary|floatformat:0|default:"0" }}</p>
+                <p class="text-violet-200 text-sm mt-2">
+                    <i class="ri-funds-line"></i> ৳{{ salary_stats.min_salary|floatformat:0|default:"0" }} - ৳{{ salary_stats.max_salary|floatformat:0|default:"0" }}
+                </p>
+            </div>
+            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                <i class="ri-money-dollar-circle-fill text-3xl"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Active Ads -->
+    <div class="stat-card bg-gradient-to-br from-amber-600 to-amber-800 rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-amber-200 text-sm font-medium">Active Ads</p>
+                <p class="text-4xl font-bold mt-2">{{ active_ads|default:0 }}</p>
+                <p class="text-amber-200 text-sm mt-2">
+                    <i class="ri-advertisement-line"></i> Running campaigns
+                </p>
+            </div>
+            <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center">
+                <i class="ri-megaphone-fill text-3xl"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Salary Distribution Chart -->
+    <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700">
+        <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+            <i class="ri-pie-chart-line text-primary-400"></i>
+            Salary Distribution
+        </h3>
+        <div class="h-[180px]">
+            <canvas id="salaryRangeChart"></canvas>
+        </div>
+    </div>
+    
+    <!-- Experience Breakdown Chart -->
+    <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700">
+        <h3 class="text-lg font-semibold mb-3 flex items-center gap-2">
+            <i class="ri-bar-chart-2-line text-emerald-400"></i>
+            By Experience Level
+        </h3>
+        <div class="h-[180px]">
+            <canvas id="experienceChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Data Tables Row -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Top Companies -->
+    <div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between">
+            <h3 class="text-lg font-semibold flex items-center gap-2">
+                <i class="ri-building-2-line text-blue-400"></i>
+                Top Companies
+            </h3>
+            <a href="{% url 'dashboard:companies' %}" class="text-primary-400 text-sm hover:underline">View All</a>
+        </div>
+        <div class="divide-y divide-slate-700">
+            {% for company in top_companies %}
+            <div class="table-row px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-slate-600 to-slate-700 rounded-xl flex items-center justify-center font-bold text-sm">
+                        {{ company.name|slice:":2"|upper }}
+                    </div>
+                    <div>
+                        <p class="font-medium">{{ company.name }}</p>
+                        <p class="text-sm text-slate-400">{{ company.industry }}</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="font-semibold text-emerald-400">{{ company.reports }} reports</p>
+                    {% if company.verified %}
+                    <span class="text-xs text-blue-400"><i class="ri-verified-badge-fill"></i> Verified</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="px-6 py-8 text-center text-slate-400">
+                <i class="ri-building-line text-4xl mb-2"></i>
+                <p>No companies yet</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Top Job Titles -->
+    <div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between">
+            <h3 class="text-lg font-semibold flex items-center gap-2">
+                <i class="ri-briefcase-line text-violet-400"></i>
+                Popular Job Titles
+            </h3>
+            <a href="{% url 'dashboard:salary_reports' %}" class="text-primary-400 text-sm hover:underline">View All</a>
+        </div>
+        <div class="divide-y divide-slate-700">
+            {% for job in top_job_titles %}
+            <div class="table-row px-6 py-4 flex items-center justify-between">
+                <div>
+                    <p class="font-medium">{{ job.job_title }}</p>
+                    <p class="text-sm text-slate-400">{{ job.count }} reports</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-semibold text-emerald-400">৳{{ job.avg_salary|floatformat:0 }}</p>
+                    <p class="text-xs text-slate-400">avg/month</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="px-6 py-8 text-center text-slate-400">
+                <i class="ri-briefcase-line text-4xl mb-2"></i>
+                <p>No job data yet</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Location & Experience Stats -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- By Location -->
+    <div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-700">
+            <h3 class="text-lg font-semibold flex items-center gap-2">
+                <i class="ri-map-pin-line text-rose-400"></i>
+                Reports by Location
+            </h3>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                {% for loc in location_breakdown %}
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="capitalize">{{ loc.location }}</span>
+                        <span class="text-slate-400">{{ loc.count }} reports • ৳{{ loc.avg_salary|floatformat:0 }} avg</span>
+                    </div>
+                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-rose-500 to-pink-500 rounded-full" style="width: {% widthratio loc.count total_reports 100 %}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- By Experience -->
+    <div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-700">
+            <h3 class="text-lg font-semibold flex items-center gap-2">
+                <i class="ri-award-line text-amber-400"></i>
+                Reports by Experience
+            </h3>
+        </div>
+        <div class="p-6">
+            <div class="space-y-4">
+                {% for exp in experience_breakdown %}
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span>{{ exp.experience_level }} Years</span>
+                        <span class="text-slate-400">{{ exp.count }} reports • ৳{{ exp.avg_salary|floatformat:0 }} avg</span>
+                    </div>
+                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full" style="width: {% widthratio exp.count total_reports 100 %}%"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reports -->
+<div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between">
+        <h3 class="text-lg font-semibold flex items-center gap-2">
+            <i class="ri-time-line text-cyan-400"></i>
+            Recent Submissions
+        </h3>
+        <a href="{% url 'dashboard:salary_reports' %}" class="text-primary-400 text-sm hover:underline">View All</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-slate-700/50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Company</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Job Title</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Salary</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Experience</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Location</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Status</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700">
+                {% for report in recent_reports %}
+                <tr class="table-row">
+                    <td class="px-6 py-4">
+                        <a href="{% url 'dashboard:company_detail' report.company.slug %}" class="text-primary-400 hover:underline">
+                            {{ report.company.name }}
+                        </a>
+                    </td>
+                    <td class="px-6 py-4">{{ report.job_title }}</td>
+                    <td class="px-6 py-4 font-semibold text-emerald-400">৳{{ report.salary_monthly|floatformat:0 }}</td>
+                    <td class="px-6 py-4 text-slate-300">{{ report.experience_level }} yrs</td>
+                    <td class="px-6 py-4 text-slate-300 capitalize">{{ report.location }}</td>
+                    <td class="px-6 py-4">
+                        {% if report.is_flagged %}
+                        <span class="px-2 py-1 bg-red-500/20 text-red-400 text-xs rounded-full">Flagged</span>
+                        {% elif report.verified %}
+                        <span class="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded-full">Verified</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 text-xs rounded-full">Pending</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+                        <i class="ri-file-list-line text-4xl mb-2"></i>
+                        <p>No reports yet</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Salary Range Chart
+fetch('{% url "dashboard:analytics_api" %}?chart=salary_ranges')
+    .then(res => res.json())
+    .then(data => {
+        const ctx = document.getElementById('salaryRangeChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: data.data.map(d => d.range),
+                datasets: [{
+                    data: data.data.map(d => d.count),
+                    backgroundColor: [
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(239, 68, 68, 0.8)',
+                    ],
+                    borderWidth: 0,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: '#94a3b8', padding: 20 }
+                    }
+                },
+                cutout: '65%',
+            }
+        });
+    });
+
+// Experience Chart
+fetch('{% url "dashboard:analytics_api" %}?chart=experience_breakdown')
+    .then(res => res.json())
+    .then(data => {
+        const ctx = document.getElementById('experienceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: data.data.map(d => d.experience_level + ' yrs'),
+                datasets: [{
+                    label: 'Avg Salary (BDT)',
+                    data: data.data.map(d => d.avg_salary),
+                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#94a3b8' }
+                    },
+                    y: {
+                        grid: { color: 'rgba(148, 163, 184, 0.1)' },
+                        ticks: { 
+                            color: '#94a3b8',
+                            callback: function(value) { return '৳' + value.toLocaleString(); }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

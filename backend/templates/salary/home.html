@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="space-y-10">
+    <!-- Hero Section -->
+    <section class="relative bg-bblue rounded-3xl overflow-hidden shadow-2xl">
+        <div class="absolute inset-0 opacity-20">
+            <img src="{% static 'images/know_you_worth_with_bg.png' %}" alt="" class="w-full h-full object-cover" />
+        </div>
+        <div class="relative px-6 py-12 md:py-20 text-center text-white max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl font-black mb-6 leading-tight">Know Your Worth <span
+                    class="text-brand-light">in Bangladesh</span></h1>
+            <p class="text-lg md:text-xl text-blue-50 mb-10 font-medium">Empowering professionals with transparent,
+                community-driven salary data across the nation.</p>
+
+            <!-- Quick Stats in Hero -->
+            <div
+                class="grid grid-cols-3 gap-4 max-w-2xl mx-auto bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20">
+                <div>
+                    <p class="text-[10px] md:text-xs uppercase tracking-wider opacity-80 mb-1">Avg Salary</p>
+                    <p class="text-lg md:text-2xl font-bold">৳{{ avg_salary|floatformat:0 }}</p>
+                </div>
+                <div class="border-x border-white/20">
+                    <p class="text-[10px] md:text-xs uppercase tracking-wider opacity-80 mb-1">Top Salary</p>
+                    <p class="text-lg md:text-2xl font-bold text-brand-light">৳{{ top_salary|floatformat:0 }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] md:text-xs uppercase tracking-wider opacity-80 mb-1">Reports</p>
+                    <p class="text-lg md:text-2xl font-bold">{{ total_entries }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Main Column: Search & Results -->
+        <div class="lg:col-span-8 space-y-8">
+            <!-- Search Section -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0" />
+                    </svg>
+                    Find Your Market Value
+                </h2>
+
+                <form hx-get="/search/" hx-target="#search-results" hx-swap="innerHTML" hx-push-url="/search/"
+                    class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-4">
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Company</label>
+                            <input name="company" type="text" placeholder="e.g. Grameenphone" list="company-suggestions"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-700 outline-none focus:ring-2 focus:ring-bblue/20 focus:border-bblue transition" />
+                            <datalist id="company-suggestions">
+                                {% for c in companies %}
+                                <option value="{{ c.name }}"></option>
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Role /
+                                Job Title</label>
+                            <input name="job_title" type="text" placeholder="e.g. Software Engineer"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-700 outline-none focus:ring-2 focus:ring-bblue/20 focus:border-bblue transition" />
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Experience</label>
+                            <select name="experience"
+                                class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-700 outline-none focus:ring-2 focus:ring-bblue/20 focus:border-bblue transition">
+                                <option value="">Any Experience</option>
+                                {% for val, label in experience_choices %}
+                                <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label
+                                class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">&nbsp;</label>
+                            <button type="submit"
+                                class="w-full bg-brand text-white font-black py-3 rounded-xl hover:bg-brand-dark transition transform active:scale-[0.98] shadow-lg shadow-brand/20">
+                                SEARCH SALARIES
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Dynamic Results Area -->
+            <div id="search-results">
+                <!-- Trending Companies Grid -->
+                <div>
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold text-gray-800">Trending Companies</h2>
+                        <a href="/trending/" class="text-bblue font-bold text-sm hover:underline">View All</a>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        {% for company in trending_companies %}
+                        <a href="/companies/{{ company.slug }}/"
+                            class="group bg-white border border-gray-100 p-4 rounded-2xl hover:border-bblue hover:shadow-xl transition-all duration-300 text-center">
+                            {% if company.logo %}
+                            <img src="{{ company.logo.url }}" alt="{{ company.name }}"
+                                class="h-12 mx-auto object-contain mb-3 grayscale group-hover:grayscale-0 transition-all" />
+                            {% else %}
+                            <div class="h-12 w-12 rounded-xl mx-auto flex items-center justify-center text-white text-xl font-black mb-3 group-hover:scale-110 transition-transform"
+                                style="background-color:{{ company.color }};">
+                                {{ company.name|first|upper }}
+                            </div>
+                            {% endif %}
+                            <p class="text-sm font-bold text-gray-700 truncate capitalize">{{ company.name }}</p>
+                            <p class="text-[10px] text-gray-400 mt-1 uppercase font-bold">{{ company.recent_count }}
+                                reports</p>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Recent Submissions -->
+                <div class="mt-12 relative rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+                    <div class="absolute inset-0 opacity-10">
+                        <img src="{% static 'images/salaris_at_up_bg.png' %}" alt="" class="w-full h-full object-cover" />
+                    </div>
+                    <div class="relative bg-white/95">
+                    <div class="px-6 py-4 border-b border-gray-50 bg-gray-50/50 flex justify-between items-center">
+                        <h2 class="font-bold text-gray-800">Recent Salary Insights</h2>
+                        <span class="text-[10px] bg-brand/10 text-brand px-2 py-1 rounded-full font-bold">LIVE
+                            FEED</span>
+                    </div>
+                    <div class="divide-y divide-gray-50">
+                        {% for r in recent_reports %}
+                        <div class="px-6 py-5 flex items-center justify-between hover:bg-gray-50 transition group">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center text-gray-400 group-hover:bg-bblue/10 group-hover:text-bblue transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-gray-800">{{ r.job_title }}</p>
+                                    <p class="text-xs text-gray-400">{{ r.company.name }} • {{ r.experience_level }} yrs
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-base font-black text-gray-900">৳{{ r.salary_monthly|floatformat:0 }}</p>
+                                <p class="text-[10px] text-gray-400 uppercase font-bold">{{ r.created_at|timesince }}
+                                    ago</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Column: Ads & CTAs -->
+        <aside class="lg:col-span-4 space-y-8">
+            <!-- Submit CTA -->
+            <div class="bg-gradient-to-br from-brand to-red-600 rounded-3xl p-8 text-white shadow-xl shadow-brand/20">
+                <h3 class="text-2xl font-black mb-3">Share Your Salary</h3>
+                <p class="text-red-50 text-sm mb-6 leading-relaxed opacity-90">Contribute to pay transparency in
+                    Bangladesh. Your submission is 100% anonymous.</p>
+                <a href="/submit/"
+                    class="block text-center bg-white text-brand font-black py-3 rounded-xl hover:bg-red-50 transition shadow-lg">SUBMIT
+                    ANONYMOUSLY</a>
+            </div>
+
+            <!-- Global Ad Slot -->
+            {% if sidebar_ads %}
+            <div class="space-y-6">
+                {% for ad in sidebar_ads %}
+                {% include "salary/partials/ad_card.html" with ad=ad %}
+                {% endfor %}
+            </div>
+            {% elif homepage_ads %}
+            <div class="space-y-6">
+                {% for ad in homepage_ads %}
+                {% include "salary/partials/ad_card.html" with ad=ad %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-gray-100 border-2 border-dashed border-gray-300 rounded-3xl p-8 text-center">
+                <p class="text-gray-500 font-bold mb-4">Advertise Your Brand Here</p>
+                <a href="mailto:sajibuddin729@gmail.com" class="text-bblue font-black hover:underline">Get in Touch</a>
+            </div>
+            {% endif %}
+
+            <!-- Newsletter or CTA -->
+            <div class="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
+                <h4 class="font-black text-gray-800 mb-2">Want Weekly Insights?</h4>
+                <p class="text-sm text-gray-500 mb-6 leading-relaxed">Join 5,000+ professionals receiving salary trends
+                    every Monday.</p>
+                <div class="flex gap-2">
+                    <input type="email" placeholder="Email Address"
+                        class="flex-grow bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-sm outline-none focus:border-bblue" />
+                    <button class="bg-bblue text-white p-2 rounded-xl">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

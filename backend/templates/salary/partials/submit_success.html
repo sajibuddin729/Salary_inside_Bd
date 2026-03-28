@@ -1,0 +1,11 @@
+<!-- Submit success partial for HTMX -->
+<div class="bg-green-50 border border-green-200 rounded-xl p-5 text-center">
+    <div class="text-3xl mb-2">🎉</div>
+    <h3 class="font-bold text-green-800">Thank You!</h3>
+    <p class="text-green-700 text-sm mt-1">Your salary data for <strong>{{ salary.job_title }}</strong> has been
+        submitted anonymously.</p>
+    <p class="text-green-600 text-xs mt-2">No personal information was collected. Your data helps thousands of
+        professionals!</p>
+    <a href="/search/?job_title={{ salary.job_title_slug }}"
+        class="mt-3 inline-block text-xs text-brand hover:underline">See salaries for this role →</a>
+</div>

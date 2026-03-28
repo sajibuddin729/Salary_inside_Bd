@@ -1,0 +1,117 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Companies{% endblock %}
+{% block page_title %}Companies{% endblock %}
+{% block page_subtitle %}Manage all companies in the database{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 mb-6">
+    <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+            <label class="block text-sm text-slate-400 mb-2">Search Name</label>
+            <input type="text" name="search" value="{{ current_filters.search|default:'' }}" 
+                   placeholder="e.g. Grameenphone" 
+                   class="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-primary-500">
+        </div>
+        
+        <div>
+            <label class="block text-sm text-slate-400 mb-2">Industry</label>
+            <select name="industry" class="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary-500">
+                <option value="">All Industries</option>
+                {% for value, label in industry_choices %}
+                <option value="{{ value }}" {% if current_filters.industry == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div>
+            <label class="block text-sm text-slate-400 mb-2">Verified Status</label>
+            <select name="verified" class="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary-500">
+                <option value="">All</option>
+                <option value="true" {% if current_filters.verified == 'true' %}selected{% endif %}>Verified Only</option>
+                <option value="false" {% if current_filters.verified == 'false' %}selected{% endif %}>Unverified Only</option>
+            </select>
+        </div>
+        
+        <div class="flex items-end gap-2">
+            <button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white px-6 py-2.5 rounded-xl font-medium transition">
+                <i class="ri-search-line mr-2"></i> Filter
+            </button>
+            <a href="{% url 'dashboard:companies' %}" class="px-4 py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl transition">
+                <i class="ri-refresh-line"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Companies Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for company in companies %}
+    <div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden hover:border-slate-600 transition">
+        <div class="p-6">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 bg-gradient-to-br from-slate-600 to-slate-700 rounded-xl flex items-center justify-center font-bold text-lg">
+                        {{ company.name|slice:":2"|upper }}
+                    </div>
+                    <div>
+                        <h3 class="font-semibold">{{ company.name }}</h3>
+                        <p class="text-sm text-slate-400 capitalize">{{ company.industry }}</p>
+                    </div>
+                </div>
+                {% if company.verified %}
+                <span class="text-blue-400" title="Verified"><i class="ri-verified-badge-fill text-xl"></i></span>
+                {% endif %}
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="bg-slate-700/50 rounded-xl p-3 text-center">
+                    <p class="text-2xl font-bold text-emerald-400">{{ company.reports }}</p>
+                    <p class="text-xs text-slate-400">Reports</p>
+                </div>
+                <div class="bg-slate-700/50 rounded-xl p-3 text-center">
+                    <p class="text-2xl font-bold text-primary-400">৳{{ company.avg_salary|floatformat:0|default:"0" }}</p>
+                    <p class="text-xs text-slate-400">Avg Salary</p>
+                </div>
+            </div>
+            
+            <a href="{% url 'dashboard:company_detail' company.slug %}" 
+               class="block w-full text-center py-2.5 bg-slate-700 hover:bg-slate-600 rounded-xl transition">
+                <i class="ri-eye-line mr-2"></i> View Details
+            </a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-span-full text-center py-12 text-slate-400">
+        <i class="ri-building-line text-6xl mb-4"></i>
+        <p class="text-lg">No companies found</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if companies.has_other_pages %}
+<div class="mt-8 flex items-center justify-center gap-2">
+    {% if companies.has_previous %}
+    <a href="?page={{ companies.previous_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.industry %}&industry={{ current_filters.industry }}{% endif %}{% if current_filters.verified %}&verified={{ current_filters.verified }}{% endif %}" 
+       class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition">
+        <i class="ri-arrow-left-line"></i> Prev
+    </a>
+    {% endif %}
+    
+    <span class="px-4 py-2 text-slate-400">
+        Page {{ companies.number }} of {{ companies.paginator.num_pages }}
+    </span>
+    
+    {% if companies.has_next %}
+    <a href="?page={{ companies.next_page_number }}{% if current_filters.search %}&search={{ current_filters.search }}{% endif %}{% if current_filters.industry %}&industry={{ current_filters.industry }}{% endif %}{% if current_filters.verified %}&verified={{ current_filters.verified }}{% endif %}" 
+       class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg border border-slate-700 transition">
+        Next <i class="ri-arrow-right-line"></i>
+    </a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

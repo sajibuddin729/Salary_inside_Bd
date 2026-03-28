@@ -1,0 +1,115 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Users{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block page_subtitle %}Manage user accounts{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="bg-slate-800 rounded-2xl border border-slate-700 p-6 mb-6">
+    <form method="GET" class="flex gap-4">
+        <div class="flex-1">
+            <input type="text" name="search" value="{{ request.GET.search }}" 
+                   placeholder="Search by email..." 
+                   class="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-primary-500">
+        </div>
+        
+        <label class="flex items-center gap-2 px-4 py-2.5 bg-slate-700 border border-slate-600 rounded-xl cursor-pointer hover:bg-slate-600 transition">
+            <input type="checkbox" name="staff" value="1" {% if request.GET.staff %}checked{% endif %} class="rounded">
+            <span>Staff Only</span>
+        </label>
+        
+        <button type="submit" class="px-6 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl font-medium transition">
+            <i class="ri-search-line mr-2"></i> Search
+        </button>
+    </form>
+</div>
+
+<!-- Users Table -->
+<div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-700">
+        <span class="text-slate-400">Total:</span>
+        <span class="font-semibold text-white">{{ users.paginator.count }}</span>
+        <span class="text-slate-400">users</span>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-slate-700/50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">User</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Submissions</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Joined</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Last Login</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-slate-300 uppercase tracking-wider">Role</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700">
+                {% for user in users %}
+                <tr class="table-row">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-gradient-to-br from-primary-500 to-accent-500 rounded-full flex items-center justify-center font-bold">
+                                {{ user.email|slice:":1"|upper }}
+                            </div>
+                            <div>
+                                <p class="font-medium">{{ user.email }}</p>
+                                <p class="text-sm text-slate-400">{{ user.username|default:"-" }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <span class="text-emerald-400 font-semibold">{{ user.reports }}</span>
+                    </td>
+                    <td class="px-6 py-4 text-slate-300">
+                        {{ user.date_joined|date:"M d, Y" }}
+                    </td>
+                    <td class="px-6 py-4 text-slate-400">
+                        {{ user.last_login|date:"M d, Y H:i"|default:"Never" }}
+                    </td>
+                    <td class="px-6 py-4">
+                        {% if user.is_superuser %}
+                        <span class="px-2 py-1 bg-violet-500/20 text-violet-400 text-xs rounded-full">Superuser</span>
+                        {% elif user.is_staff %}
+                        <span class="px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded-full">Staff</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-slate-700 text-slate-400 text-xs rounded-full">User</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                        <i class="ri-user-line text-4xl mb-2"></i>
+                        <p>No users found</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if users.has_other_pages %}
+    <div class="px-6 py-4 border-t border-slate-700 flex items-center justify-between">
+        <div class="text-slate-400 text-sm">
+            Page {{ users.number }} of {{ users.paginator.num_pages }}
+        </div>
+        <div class="flex gap-2">
+            {% if users.has_previous %}
+            <a href="?page={{ users.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.staff %}&staff=1{% endif %}" 
+               class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition">
+                <i class="ri-arrow-left-line"></i> Prev
+            </a>
+            {% endif %}
+            {% if users.has_next %}
+            <a href="?page={{ users.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.staff %}&staff=1{% endif %}" 
+               class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition">
+                Next <i class="ri-arrow-right-line"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

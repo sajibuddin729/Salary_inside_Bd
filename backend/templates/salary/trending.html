@@ -1,0 +1,310 @@
+{% extends 'base_premium.html' %}
+{% load static %}
+
+{% block title %}Trending Salaries & Market Insights — Salary Insight BD{% endblock %}
+{% block meta_title %}Trending Salaries in Bangladesh — Top Paying Companies & Roles{% endblock %}
+{% block description %}Discover trending salary data in Bangladesh. Top paying companies, most discussed job roles, and weekly market insights from verified reports.{% endblock %}
+{% block keywords %}trending salaries bangladesh, top paying companies bd, highest salary bangladesh, salary trends, market insights bd{% endblock %}
+
+{% block canonical %}https://salaryinsightbd.com/trending/{% endblock %}
+{% block og_title %}Trending Salaries & Market Insights — Bangladesh{% endblock %}
+{% block og_description %}Discover the highest paying companies and most discussed roles in Bangladesh's job market.{% endblock %}
+
+{% block breadcrumb_schema %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://salaryinsightbd.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Trending",
+            "item": "https://salaryinsightbd.com/trending/"
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block structured_data %}
+<!-- ItemList Schema for Top Paying Companies -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Top Paying Companies in Bangladesh",
+    "description": "Companies with highest average salaries based on verified reports",
+    "numberOfItems": {{ top_paying|length|default:0 }},
+    "itemListElement": [
+        {% for company in top_paying %}
+        {
+            "@type": "ListItem",
+            "position": {{ forloop.counter }},
+            "item": {
+                "@type": "Organization",
+                "name": "{{ company.name }}",
+                "url": "https://salaryinsightbd.com/companies/{{ company.slug }}/",
+                "description": "Average salary: ৳{{ company.avg_salary|floatformat:0 }} BDT/month"
+            }
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ]
+}
+</script>
+
+<!-- CollectionPage Schema -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Trending Salary Insights in Bangladesh",
+    "description": "Weekly market insights, top paying companies, and trending job roles in Bangladesh",
+    "url": "https://salaryinsightbd.com/trending/",
+    "significantLink": [
+        {% for company in top_paying|slice:":5" %}
+        "https://salaryinsightbd.com/companies/{{ company.slug }}/"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-8 md:space-y-12">
+    <section class="bg-gray-900 rounded-2xl md:rounded-3xl p-5 sm:p-8 md:p-12 text-white relative overflow-hidden shadow-2xl" data-aos="fade-up">
+        <div class="absolute inset-0 opacity-70">
+            <img src="{% static 'images/salaris_at_up_bg.png' %}" alt="" class="w-full h-full object-cover" />
+        </div>
+        <div class="absolute top-0 right-0 w-64 h-64 bg-brand/20 blur-3xl -mr-20 -mt-20"></div>
+        <div class="relative z-10 max-w-2xl" data-aos="fade-right" data-aos-delay="100">
+            <div class="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 px-3 py-1 rounded-full text-xs font-black mb-3">
+                <i class="ri-fire-fill"></i> Live Data
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-5xl font-black mb-3 md:mb-4 leading-tight">Market Insights</h1>
+            <p class="text-sm md:text-lg text-gray-300 font-medium">Tracking the latest trends in compensation across Bangladesh.</p>
+        </div>
+        <div class="mt-6 md:mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 relative z-10">
+            <div class="bg-white/5 backdrop-blur-md rounded-xl md:rounded-2xl p-4 md:p-6 border border-white/10 group hover:bg-white/10 transition" data-aos="zoom-in" data-aos-delay="200">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-8 h-8 bg-green-500/20 rounded-lg flex items-center justify-center">
+                        <i class="ri-bar-chart-box-line text-green-400"></i>
+                    </div>
+                    <p class="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-white/50">Weekly</p>
+                </div>
+                <p class="text-xl md:text-2xl font-black">{{ weekly_submissions|default:0 }}</p>
+                <p class="text-[9px] md:text-[10px] text-green-400 font-bold mt-1">NEW REPORTS</p>
+            </div>
+            <div class="bg-white/5 backdrop-blur-md rounded-xl md:rounded-2xl p-4 md:p-6 border border-white/10 group hover:bg-white/10 transition" data-aos="zoom-in" data-aos-delay="300">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-8 h-8 bg-blue-500/20 rounded-lg flex items-center justify-center">
+                        <i class="ri-building-line text-blue-300"></i>
+                    </div>
+                    <p class="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-white/50">Companies</p>
+                </div>
+                <p class="text-xl md:text-2xl font-black">{{ top_paying|length|default:0 }}</p>
+                <p class="text-[9px] md:text-[10px] text-blue-300 font-bold mt-1">WITH DATA</p>
+            </div>
+            <div class="bg-white/5 backdrop-blur-md rounded-xl md:rounded-2xl p-4 md:p-6 border border-white/10 group hover:bg-white/10 transition" data-aos="zoom-in" data-aos-delay="400">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-8 h-8 bg-yellow-500/20 rounded-lg flex items-center justify-center">
+                        <i class="ri-briefcase-line text-yellow-300"></i>
+                    </div>
+                    <p class="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-white/50">Roles</p>
+                </div>
+                <p class="text-xl md:text-2xl font-black">{{ top_roles|length|default:0 }}</p>
+                <p class="text-[9px] md:text-[10px] text-yellow-300 font-bold mt-1">TRACKED</p>
+            </div>
+            <div class="bg-white/5 backdrop-blur-md rounded-xl md:rounded-2xl p-4 md:p-6 border border-white/10 group hover:bg-white/10 transition" data-aos="zoom-in" data-aos-delay="500">
+                <div class="flex items-center gap-2 mb-2">
+                    <div class="w-8 h-8 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                        <i class="ri-pulse-line text-purple-300"></i>
+                    </div>
+                    <p class="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-white/50">Active</p>
+                </div>
+                <p class="text-xl md:text-2xl font-black">{{ most_active|length|default:0 }}</p>
+                <p class="text-[9px] md:text-[10px] text-purple-300 font-bold mt-1">LAST 30 DAYS</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8">
+        <div class="lg:col-span-8 space-y-8 md:space-y-12">
+            <section data-aos="fade-up">
+                <div class="flex items-center justify-between mb-4 md:mb-8">
+                    <h2 class="text-xl md:text-2xl font-black text-gray-800 dark:text-white flex items-center gap-2">
+                        <i class="ri-trophy-line text-yellow-500"></i> Top Paying Companies
+                    </h2>
+                    <span class="text-[9px] md:text-[10px] font-black text-gray-400 uppercase tracking-widest">Avg Monthly</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+                    {% for company in top_paying %}
+                    <a href="/companies/{{ company.slug }}/"
+                        class="flex items-center justify-between p-4 md:p-6 bg-white dark:bg-dark-card rounded-2xl md:rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm hover:border-bblue dark:hover:border-bblue hover:shadow-xl transition-all group card-hover">
+                        <div class="flex items-center gap-3 md:gap-4">
+                            <!-- Rank Badge -->
+                            <div class="w-8 h-8 md:w-10 md:h-10 rounded-xl flex items-center justify-center text-xs md:text-sm font-black
+                                {% if forloop.counter <= 3 %}bg-gradient-to-br from-yellow-400 to-orange-500 text-white{% else %}bg-gray-100 dark:bg-dark-border text-gray-500{% endif %}">
+                                #{{ forloop.counter }}
+                            </div>
+                            <div class="w-10 h-10 md:w-12 md:h-12 bg-gray-50 dark:bg-dark-border rounded-xl md:rounded-2xl flex items-center justify-center p-1.5 md:p-2 group-hover:scale-110 transition">
+                                {% if company.logo %}
+                                <img src="{{ company.logo.url }}" class="max-w-full max-h-full object-contain" />
+                                {% else %}
+                                <span class="text-lg md:text-xl font-black" style="color:{{ company.color|default:'#1a56db' }}">{{ company.name|slice:":1"|upper }}</span>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="text-sm md:text-base font-black text-gray-800 dark:text-white">{{ company.name }}</p>
+                                <p class="text-[10px] md:text-xs text-gray-400 font-bold uppercase tracking-wider">{{ company.get_industry_display }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-base md:text-lg font-black text-gray-900 dark:text-white leading-none">৳{{ company.avg_salary|floatformat:0 }}</p>
+                        </div>
+                    </a>
+                    {% empty %}
+                    <div class="col-span-2 text-center py-8 md:py-12 bg-gray-50 dark:bg-dark-card rounded-2xl md:rounded-3xl">
+                        <p class="text-gray-400 font-bold">No company data available yet.</p>
+                        <a href="/submit/" class="text-brand font-bold hover:underline mt-2 inline-block">Be the first to submit!</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <section data-aos="fade-up" data-aos-delay="100">
+                <h2 class="text-xl md:text-2xl font-black text-gray-800 dark:text-white mb-4 md:mb-8 flex items-center gap-2">
+                    <i class="ri-fire-fill text-orange-500"></i> Most Discussed Roles
+                </h2>
+                <div class="bg-white dark:bg-dark-card rounded-2xl md:rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm overflow-hidden">
+                    <!-- Mobile Card View -->
+                    <div class="block md:hidden divide-y divide-gray-100 dark:divide-dark-border">
+                        {% for role in top_roles %}
+                        <div class="p-4 hover:bg-gray-50 dark:hover:bg-dark transition flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black 
+                                    {% if forloop.counter <= 3 %}bg-gradient-to-br from-orange-400 to-red-500 text-white{% else %}bg-gray-100 dark:bg-dark-border text-gray-500{% endif %}">
+                                    #{{ forloop.counter }}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-black text-gray-800 dark:text-white">{{ role.job_title }}</p>
+                                    <p class="text-[10px] text-gray-400 font-bold">{{ role.count }} Reports</p>
+                                </div>
+                            </div>
+                            <p class="font-black text-gray-900 dark:text-white">৳{{ role.avg|floatformat:0 }}</p>
+                        </div>
+                        {% empty %}
+                        <div class="p-8 text-center text-gray-400 font-bold">
+                            No role data available yet.
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <!-- Desktop Table View -->
+                    <table class="hidden md:table w-full text-left">
+                        <thead>
+                            <tr class="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest bg-gray-50/30 dark:bg-dark">
+                                <th class="px-6 md:px-8 py-4">Rank</th>
+                                <th class="px-6 md:px-8 py-4">Job Title</th>
+                                <th class="px-6 md:px-8 py-4">Reports</th>
+                                <th class="px-6 md:px-8 py-4 text-right">Avg Pay</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 dark:divide-dark-border">
+                            {% for role in top_roles %}
+                            <tr class="hover:bg-gray-50 dark:hover:bg-dark transition group">
+                                <td class="px-6 md:px-8 py-5">
+                                    <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black 
+                                        {% if forloop.counter <= 3 %}bg-gradient-to-br from-orange-400 to-red-500 text-white{% else %}bg-gray-100 dark:bg-dark-border text-gray-500{% endif %}">
+                                        #{{ forloop.counter }}
+                                    </div>
+                                </td>
+                                <td class="px-6 md:px-8 py-5">
+                                    <p class="text-sm font-black text-gray-800 dark:text-white group-hover:text-brand transition">{{ role.job_title }}</p>
+                                </td>
+                                <td class="px-6 md:px-8 py-5 text-gray-400 font-bold text-xs uppercase">{{ role.count }} Reports</td>
+                                <td class="px-6 md:px-8 py-5 text-right font-black text-gray-900 dark:text-white">৳{{ role.avg|floatformat:0 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="px-8 py-12 text-center text-gray-400 font-bold">
+                                    No role data available yet.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <aside class="lg:col-span-4 space-y-4 md:space-y-8">
+            <!-- Submit CTA with Gamification -->
+            <div class="bg-gradient-to-br from-brand to-red-600 rounded-2xl md:rounded-3xl p-5 md:p-8 text-white shadow-xl shadow-brand/20 card-hover relative overflow-hidden" data-aos="fade-left">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full blur-xl -ml-12 -mb-12"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-4">
+                        <span class="bg-yellow-400 text-yellow-900 px-2 py-0.5 rounded text-[10px] font-black">+50 XP</span>
+                        <span class="text-[10px] text-white/60 font-bold">PER SUBMISSION</span>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-black mb-2">Contribute Data</h3>
+                    <p class="text-red-50 text-xs md:text-sm mb-5 leading-relaxed opacity-90">Help others know their worth. Submit your salary anonymously.</p>
+                    <a href="/submit/" class="block text-center bg-white text-brand font-black py-3 rounded-xl hover:bg-red-50 transition shadow-lg text-sm md:text-base">SUBMIT NOW</a>
+                </div>
+            </div>
+
+            <!-- Leaderboard Preview -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl md:rounded-3xl border border-gray-100 dark:border-dark-border p-4 md:p-6 shadow-sm" data-aos="fade-left" data-aos-delay="100">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-black text-gray-800 dark:text-white flex items-center gap-2">
+                        <i class="ri-medal-line text-yellow-500"></i> This Week
+                    </h3>
+                    <span class="text-[9px] md:text-[10px] font-black text-gray-400 uppercase">Top Industries</span>
+                </div>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 bg-yellow-100 text-yellow-600 rounded-lg flex items-center justify-center text-[10px] font-black">1</span>
+                            <span class="text-sm font-bold text-gray-700 dark:text-gray-300">IT & Software</span>
+                        </div>
+                        <span class="text-[10px] font-black text-green-500">🔥 HOT</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 bg-gray-100 dark:bg-dark-border text-gray-600 rounded-lg flex items-center justify-center text-[10px] font-black">2</span>
+                            <span class="text-sm font-bold text-gray-700 dark:text-gray-300">Banking & Finance</span>
+                        </div>
+                        <span class="text-[10px] font-black text-blue-500">📈 UP</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 bg-gray-100 dark:bg-dark-border text-gray-600 rounded-lg flex items-center justify-center text-[10px] font-black">3</span>
+                            <span class="text-sm font-bold text-gray-700 dark:text-gray-300">Telecom</span>
+                        </div>
+                        <span class="text-[10px] font-black text-gray-400">STEADY</span>
+                    </div>
+                </div>
+            </div>
+            
+            {% if sidebar_ads %}
+            <div class="space-y-4 md:space-y-6">
+                {% for ad in sidebar_ads %}
+                {% include "salary/partials/ad_card.html" with ad=ad %}
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-gray-100 dark:bg-dark-card border-2 border-dashed border-gray-300 dark:border-dark-border rounded-2xl md:rounded-3xl p-5 md:p-8 text-center">
+                <p class="text-gray-500 dark:text-gray-400 font-bold mb-3 text-sm md:text-base">Advertise Your Brand Here</p>
+                <a href="mailto:sajibuddin729@gmail.com" class="text-bblue font-black hover:underline text-sm">Get in Touch</a>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

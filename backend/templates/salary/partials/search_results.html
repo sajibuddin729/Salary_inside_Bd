@@ -1,0 +1,259 @@
+{% load static %}
+<!-- Search Results Partial — hx-target="#results-panel" -->
+
+{% if stats.total %}
+<div class="space-y-8">
+
+    <!-- Search Mode Notification -->
+    {% if search_mode == 'partial' and job_title_q %}
+    <div class="bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-200 dark:border-amber-800/30 rounded-2xl p-4 flex items-center gap-3">
+        <div class="w-10 h-10 bg-amber-100 dark:bg-amber-800/30 rounded-xl flex items-center justify-center flex-shrink-0">
+            <i class="ri-lightbulb-flash-line text-amber-600 dark:text-amber-400 text-xl"></i>
+        </div>
+        <div>
+            <p class="text-sm font-bold text-amber-800 dark:text-amber-200">
+                Showing related results for "{{ job_title_q }}"
+            </p>
+            <p class="text-xs text-amber-600 dark:text-amber-400">
+                We couldn't find exact matches, so we're showing similar positions.
+            </p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Summary Header Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white dark:bg-dark-card p-6 rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm flex items-center justify-between group hover:border-bblue/30 transition card-hover">
+            <div>
+                <p class="text-[10px] md:text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Average Pay</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-xs font-black text-gray-400">৳</span>
+                    <span class="text-2xl font-black text-gray-800 dark:text-white">{{ stats.avg_salary|floatformat:0 }}</span>
+                </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-gray-50 dark:bg-dark-border text-gray-400 group-hover:bg-bblue/10 group-hover:text-bblue transition">
+                <i class="ri-bar-chart-2-line text-xl"></i>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-dark-card p-6 rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm flex items-center justify-between group hover:border-brand/30 transition card-hover">
+            <div>
+                <p class="text-[10px] md:text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Highest Observed</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-xs font-black text-brand/60">৳</span>
+                    <span class="text-2xl font-black text-brand">{{ stats.max_salary|floatformat:0 }}</span>
+                </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-gray-50 dark:bg-dark-border text-gray-400 group-hover:bg-brand/10 group-hover:text-brand transition">
+                <i class="ri-arrow-up-line text-xl"></i>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-dark-card p-6 rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm flex items-center justify-between group hover:border-gray-300 dark:hover:border-dark-border transition card-hover">
+            <div>
+                <p class="text-[10px] md:text-xs font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Lowest Observed</p>
+                <div class="flex items-baseline gap-1">
+                    <span class="text-xs font-black text-gray-400">৳</span>
+                    <span class="text-2xl font-black text-gray-800 dark:text-white">{{ stats.min_salary|floatformat:0 }}</span>
+                </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-gray-50 dark:bg-dark-border text-gray-400 group-hover:bg-gray-100 dark:group-hover:bg-dark group-hover:text-gray-800 dark:group-hover:text-white transition">
+                <i class="ri-arrow-down-line text-xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Analytics Section -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Experience Level List -->
+        <div class="bg-white dark:bg-dark-card p-6 rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm">
+            <h3 class="text-lg font-black text-gray-800 dark:text-white mb-6 flex items-center gap-2">
+                <i class="ri-time-line text-bblue"></i>
+                Experience Breakdown
+            </h3>
+            <div class="space-y-5">
+                {% for exp in experience_breakdown %}
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <span class="text-sm font-bold text-gray-600 dark:text-gray-300">{{ exp.experience_level }} Years</span>
+                        <div class="text-right">
+                            <span class="text-sm font-black text-gray-900 dark:text-white">৳{{ exp.avg|floatformat:0 }}</span>
+                            <span class="text-[10px] text-gray-400 font-bold uppercase block tracking-wider">{{ exp.count }} reports</span>
+                        </div>
+                    </div>
+                    <div class="h-2.5 bg-gray-100 dark:bg-dark-border rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-bblue to-blue-600 rounded-full transition-all duration-1000"
+                            style="width:{% widthratio exp.count stats.total 100 %}%; min-width:8px;"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 dark:text-gray-400 text-center py-4">No experience breakdown available</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Salary Distribution -->
+        <div class="bg-white dark:bg-dark-card p-6 rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm">
+            <h3 class="text-lg font-black text-gray-800 dark:text-white mb-6 flex items-center gap-2">
+                <i class="ri-pie-chart-line text-brand"></i>
+                Salary Distribution
+            </h3>
+            <div class="space-y-4">
+                {% for bucket in salary_dist %}
+                <div class="flex items-center gap-4">
+                    <span class="text-sm font-bold text-gray-500 dark:text-gray-400 w-16">{{ bucket.label }}</span>
+                    <div class="flex-1 h-8 bg-gray-100 dark:bg-dark-border rounded-lg overflow-hidden relative">
+                        <div class="h-full bg-gradient-to-r from-brand to-red-400 rounded-lg transition-all duration-700"
+                             style="width:{% widthratio bucket.count stats.total 100 %}%; min-width:{% if bucket.count %}4px{% else %}0{% endif %};"></div>
+                        <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-black {% if bucket.count > stats.total|divisibleby:3 %}text-white{% else %}text-gray-600 dark:text-gray-300{% endif %}">
+                            {{ bucket.count }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Submissions List -->
+    <div class="bg-white dark:bg-dark-card rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 dark:border-dark-border bg-gray-50/50 dark:bg-dark flex items-center justify-between">
+            <h3 class="font-black text-gray-800 dark:text-white text-lg flex items-center gap-2">
+                <i class="ri-file-list-3-line text-bblue"></i>
+                Verified Salary Reports
+            </h3>
+            <span class="text-xs font-bold text-gray-400 dark:text-gray-500">{{ stats.total }} results</span>
+        </div>
+        <div class="divide-y divide-gray-50 dark:divide-dark-border">
+            {% for r in recent %}
+            <div class="px-6 py-5 flex flex-col md:flex-row md:items-center justify-between hover:bg-blue-50/30 dark:hover:bg-bblue/5 transition group">
+                <div class="flex items-center gap-4 mb-3 md:mb-0">
+                    <div class="w-10 h-10 rounded-xl bg-gray-100 dark:bg-dark-border flex items-center justify-center text-gray-400 group-hover:bg-bblue/10 group-hover:text-bblue transition">
+                        <i class="ri-briefcase-4-line"></i>
+                    </div>
+                    <div>
+                        <p class="font-black text-gray-800 dark:text-white group-hover:text-bblue transition">{{ r.job_title }}</p>
+                        <a href="/companies/{{ r.company.slug }}/" class="text-sm text-gray-500 dark:text-gray-400 hover:text-brand transition">
+                            {{ r.company.name }} • {{ r.experience_level }} yrs
+                        </a>
+                    </div>
+                </div>
+                <div class="text-left md:text-right pl-14 md:pl-0">
+                    <p class="text-xl font-black text-gray-900 dark:text-white">৳{{ r.salary_monthly|floatformat:0 }}</p>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold">{{ r.created_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="px-6 py-10 text-center text-gray-500 dark:text-gray-400">
+                No reports found for this search
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% else %}
+<!-- No Results State -->
+<div class="bg-white dark:bg-dark-card rounded-3xl border border-gray-100 dark:border-dark-border shadow-xl p-10 md:p-16 text-center">
+    <div class="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-dark-border dark:to-dark rounded-full flex items-center justify-center mx-auto mb-6">
+        <i class="ri-search-line text-4xl text-gray-400 dark:text-gray-500"></i>
+    </div>
+    
+    {% if job_title_q and company_slug %}
+    <h2 class="text-xl md:text-2xl font-black text-gray-800 dark:text-white mb-3">
+        No "<span class="text-brand">{{ job_title_q }}</span>" data found {% if company_obj %}at {{ company_obj.name }}{% endif %}
+    </h2>
+    <p class="text-gray-500 dark:text-gray-400 max-w-lg mx-auto mb-6 leading-relaxed">
+        This company may not have this role, or no one has shared salary data yet.
+    </p>
+    {% elif job_title_q %}
+    <h2 class="text-xl md:text-2xl font-black text-gray-800 dark:text-white mb-3">
+        No salary data found for "<span class="text-brand">{{ job_title_q }}</span>"
+    </h2>
+    <p class="text-gray-500 dark:text-gray-400 max-w-lg mx-auto mb-6 leading-relaxed">
+        We don't have salary reports for this specific role yet. You can help build our database by sharing your compensation anonymously.
+    </p>
+    {% else %}
+    <h2 class="text-xl md:text-2xl font-black text-gray-800 dark:text-white mb-3">No data matches your filters</h2>
+    <p class="text-gray-500 dark:text-gray-400 max-w-md mx-auto mb-6 leading-relaxed">
+        Try adjusting your filters or be the pioneer by sharing your compensation anonymously.
+    </p>
+    {% endif %}
+    
+    {% if other_company_suggestions %}
+    <!-- Suggestions from other companies -->
+    <div class="mb-8 max-w-2xl mx-auto">
+        <p class="text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-4">
+            <i class="ri-building-line text-bblue mr-1"></i>
+            Similar roles at other companies:
+        </p>
+        <div class="bg-gray-50 dark:bg-dark rounded-2xl border border-gray-200 dark:border-dark-border overflow-hidden">
+            {% for item in other_company_suggestions %}
+            <div class="px-4 py-3 flex items-center justify-between {% if not forloop.last %}border-b border-gray-200 dark:border-dark-border{% endif %} hover:bg-white dark:hover:bg-dark-card transition">
+                <div class="text-left">
+                    <p class="font-bold text-gray-800 dark:text-white text-sm">{{ item.job_title }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ item.company__name }} • {{ item.experience_level }} yrs</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-black text-bblue">৳{{ item.salary_monthly|floatformat:0 }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <a href="?job_title={{ job_title_q|urlencode }}{% if experience %}&experience={{ experience }}{% endif %}{% if location %}&location={{ location }}{% endif %}"
+           class="inline-flex items-center gap-2 mt-4 text-sm font-bold text-bblue hover:underline">
+            <i class="ri-arrow-right-line"></i> View all {{ job_title_q }} salaries across companies
+        </a>
+    </div>
+    {% elif related_job_titles %}
+    <div class="mb-8 max-w-xl mx-auto">
+        <p class="text-sm font-bold text-gray-600 dark:text-gray-400 uppercase tracking-wide mb-4">
+            {% if search_mode == 'not_found' %}
+            <i class="ri-fire-line text-orange-500 mr-1"></i>
+            Try exploring these popular positions:
+            {% else %}
+            <i class="ri-lightbulb-line text-yellow-500 mr-1"></i>
+            Related positions you might be looking for:
+            {% endif %}
+        </p>
+        <div class="flex flex-wrap justify-center gap-2">
+            {% for title in related_job_titles %}
+            <a href="?job_title={{ title|urlencode }}{% if company_slug %}&company={{ company_slug }}{% endif %}{% if experience %}&experience={{ experience }}{% endif %}{% if location %}&location={{ location }}{% endif %}"
+               class="px-4 py-2 bg-gray-100 dark:bg-dark-border text-gray-700 dark:text-gray-300 rounded-xl text-sm font-semibold hover:bg-bblue hover:text-white dark:hover:bg-bblue transition-all duration-200 border border-gray-200 dark:border-dark-border hover:border-bblue">
+                {{ title }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- AI Chat Callout -->
+    <div class="mb-8 max-w-lg mx-auto bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 border border-purple-200 dark:border-purple-800/30 rounded-2xl p-5">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                <i class="ri-robot-line text-white text-lg"></i>
+            </div>
+            <div class="text-left">
+                <p class="font-bold text-gray-800 dark:text-white text-sm">Need more insights?</p>
+                <p class="text-xs text-gray-600 dark:text-gray-400">Chat with our AI assistant</p>
+            </div>
+        </div>
+        <p class="text-sm text-gray-600 dark:text-gray-400 mb-3 text-left">
+            Ask about salary ranges, market trends, or career advice. Our AI can help you understand the job market better.
+        </p>
+        <button onclick="window.dispatchEvent(new CustomEvent('open-ai-chat'))"
+                class="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold px-6 py-3 rounded-xl hover:from-purple-700 hover:to-indigo-700 transition">
+            <i class="ri-chat-3-line"></i> Chat with AI Assistant
+        </button>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+        <a href="/submit/" class="inline-flex items-center gap-2 btn-glow bg-gradient-to-r from-brand to-red-500 text-white font-black px-8 py-4 rounded-xl transition">
+            <i class="ri-add-circle-line"></i> SUBMIT YOUR SALARY
+        </a>
+        <a href="/search/" class="inline-flex items-center gap-2 bg-gray-100 dark:bg-dark-border text-gray-700 dark:text-gray-300 font-bold px-6 py-4 rounded-xl hover:bg-gray-200 dark:hover:bg-dark transition">
+            <i class="ri-refresh-line"></i> Clear Filters
+        </a>
+    </div>
+</div>
+{% endif %}

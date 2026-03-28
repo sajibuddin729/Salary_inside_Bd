@@ -1,0 +1,165 @@
+{% extends 'base_premium.html' %}
+{% load static %}
+
+{% block title %}Search Salaries in Bangladesh — Salary Insight BD{% endblock %}
+{% block meta_title %}Search Salary Data — Compare Pay Across Companies in Bangladesh{% endblock %}
+{% block description %}Search and compare salaries across Bangladesh. Filter by company, job title, experience level, and location. Find your market worth with verified data.{% endblock %}
+{% block keywords %}search salary bangladesh, compare salaries bd, salary search dhaka, job salary comparison, tech salary search, corporate pay bangladesh{% endblock %}
+
+{% block canonical %}https://salaryinsightbd.com/search/{% endblock %}
+{% block og_title %}Search Salaries in Bangladesh — Salary Insight BD{% endblock %}
+{% block og_description %}Search and compare salaries across companies in Bangladesh. Filter by role, experience, and location.{% endblock %}
+
+{% block breadcrumb_schema %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://salaryinsightbd.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Search Salaries",
+            "item": "https://salaryinsightbd.com/search/"
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Search Salaries in Bangladesh",
+    "description": "Search and compare salary data across companies in Bangladesh",
+    "url": "https://salaryinsightbd.com/search/",
+    "mainEntity": {
+        "@type": "ItemList",
+        "name": "Salary Search Results",
+        "numberOfItems": "{{ results|length|default:0 }}"
+    },
+    "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://salaryinsightbd.com/search/?q={search_term}",
+        "query-input": "required name=search_term"
+    }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8">
+    <div class="lg:col-span-8 space-y-6 md:space-y-8">
+        <div class="bg-white dark:bg-dark-card rounded-2xl shadow-xl border border-gray-100 dark:border-dark-border p-4 sm:p-6 md:p-8" data-aos="fade-up">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4 md:mb-6">
+                <h1 class="text-xl md:text-2xl font-black text-gray-800 dark:text-white flex items-center gap-3">
+                    <span class="bg-gray-100 dark:bg-dark-border p-2 rounded-xl">
+                        <i class="ri-search-line text-brand text-lg md:text-xl"></i>
+                    </span>
+                    Refine Your Search
+                </h1>
+                <!-- Search Stats Badge -->
+                <div class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 px-3 py-1.5 rounded-full text-xs font-bold">
+                    <i class="ri-database-2-line"></i>
+                    <span>{{ stats.total|default:"3400+" }} records</span>
+                </div>
+            </div>
+            <form hx-get="/search/" hx-target="#results-panel" hx-swap="innerHTML" hx-indicator="#search-spinner"
+                class="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="space-y-3 md:space-y-4">
+                    <div>
+                        <label class="block text-[10px] md:text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 md:mb-2">Target Company</label>
+                        <input name="company" type="text" placeholder="e.g. Grameenphone" list="company-suggestions"
+                            value="{{ company_obj.name|default:company_slug }}"
+                            class="w-full bg-gray-50 dark:bg-dark border border-gray-200 dark:border-dark-border rounded-xl px-3 md:px-4 py-2.5 md:py-3 text-sm md:text-base text-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-bblue/20 focus:border-bblue transition" />
+                        <datalist id="company-suggestions">
+                            {% for c in companies %}
+                            <option value="{{ c.name }}"></option>
+                            {% endfor %}
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] md:text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 md:mb-2">Job Title / Keyword</label>
+                        <input name="job_title" type="text" placeholder="e.g. Graphic Designer"
+                            value="{{ job_title_q }}"
+                            class="w-full bg-gray-50 dark:bg-dark border border-gray-200 dark:border-dark-border rounded-xl px-3 md:px-4 py-2.5 md:py-3 text-sm md:text-base text-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-bblue/20 focus:border-bblue transition" />
+                    </div>
+                </div>
+                <div class="space-y-3 md:space-y-4">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] md:text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 md:mb-2">Experience</label>
+                            <select name="experience"
+                                class="w-full bg-gray-50 dark:bg-dark border border-gray-200 dark:border-dark-border rounded-xl px-2 md:px-4 py-2.5 md:py-3 text-sm md:text-base text-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-bblue/20 focus:border-bblue transition">
+                                <option value="">Any</option>
+                                {% for val, label in experience_choices %}
+                                <option value="{{ val }}" {% if val == experience %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] md:text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 md:mb-2">Location</label>
+                            <select name="location"
+                                class="w-full bg-gray-50 dark:bg-dark border border-gray-200 dark:border-dark-border rounded-xl px-2 md:px-4 py-2.5 md:py-3 text-sm md:text-base text-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-bblue/20 focus:border-bblue transition">
+                                <option value="">Any</option>
+                                {% for val, label in location_choices %}
+                                <option value="{{ val }}" {% if val == location %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit"
+                        class="w-full h-[54px] btn-glow bg-gradient-to-r from-bblue to-blue-600 text-white font-black rounded-xl transition flex items-center justify-center gap-3">
+                        <span id="search-spinner"
+                            class="htmx-indicator animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white"></span>
+                        <i class="ri-search-line"></i> VIEW MARKET DATA
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Dynamic Results Container -->
+        <div id="results-panel" class="min-h-[400px]" data-aos="fade-up" data-aos-delay="200">
+            {% include 'salary/partials/search_results.html' %}
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="lg:col-span-4 space-y-8">
+        {% if sidebar_ads %}
+        {% for ad in sidebar_ads %}
+        {% include 'salary/partials/ad_card.html' with ad=ad %}
+        {% endfor %}
+        {% else %}
+        <div class="rounded-3xl border-2 border-dashed border-gray-200 dark:border-dark-border p-8 flex flex-col items-center justify-center text-center bg-white/50 dark:bg-dark-card/50" data-aos="fade-left">
+            <i class="ri-advertisement-line text-3xl text-gray-400 mb-3"></i>
+            <p class="text-gray-400 font-bold mb-4">Ad Slot Available</p>
+            <a href="mailto:sajibuddin729@gmail.com" class="text-brand font-black hover:underline uppercase text-xs tracking-widest">Inquire Here</a>
+        </div>
+        {% endif %}
+
+        <div class="bg-gradient-to-br from-blue-600 to-bblue-dark rounded-3xl p-8 text-white shadow-xl shadow-bblue/20 card-hover" data-aos="fade-left">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <i class="ri-hand-heart-line text-xl"></i>
+                </div>
+                <h3 class="text-xl font-black">Help the Community</h3>
+            </div>
+            <p class="text-blue-100 text-sm mb-6 leading-relaxed font-medium">
+                Anonymous data is our greatest tool. Contribute your salary to help others know their worth.
+            </p>
+            <a href="/submit/" class="block text-center bg-white text-bblue font-black py-3.5 rounded-xl hover:bg-blue-50 transition flex items-center justify-center gap-2">
+                <i class="ri-add-circle-line"></i> Contribute Data
+            </a>
+        </div>
+    </aside>
+</div>
+{% endblock %}

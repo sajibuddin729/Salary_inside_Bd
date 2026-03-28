@@ -1,0 +1,313 @@
+{% extends 'base_premium.html' %}
+{% load static %}
+
+{% block title %}{{ job_title }} Salary in Bangladesh — Salary Insight BD{% endblock %}
+{% block meta_title %}{{ job_title }} Salary in Bangladesh — ৳{{ stats.avg|floatformat:0|default:"N/A" }}/month Average{% endblock %}
+{% block description %}{{ job_title }} salary in Bangladesh ranges from ৳{{ stats.min|floatformat:0|default:"0" }} to ৳{{ stats.max|floatformat:0|default:"0" }} monthly. Average: ৳{{ stats.avg|floatformat:0|default:"0" }}. Based on {{ stats.total|default:0 }} verified reports.{% endblock %}
+{% block keywords %}{{ job_title }} salary, {{ job_title }} salary bangladesh, {{ job_title }} pay, {{ job_title }} compensation bd, {{ job_title }} jobs dhaka{% endblock %}
+
+{% block canonical %}https://salaryinsightbd.com{{ request.path }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_url %}https://salaryinsightbd.com{{ request.path }}{% endblock %}
+{% block og_title %}{{ job_title }} Salary in Bangladesh — Market Data{% endblock %}
+{% block og_description %}{{ job_title }} salary range ৳{{ stats.min|floatformat:0|default:"0" }} to ৳{{ stats.max|floatformat:0|default:"0" }} monthly in Bangladesh.{% endblock %}
+{% block twitter_title %}{{ job_title }} Salary in Bangladesh{% endblock %}
+{% block twitter_description %}{{ job_title }} average salary: ৳{{ stats.avg|floatformat:0|default:"0" }}/month in Bangladesh.{% endblock %}
+
+{% block breadcrumb_schema %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://salaryinsightbd.com/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Jobs",
+            "item": "https://salaryinsightbd.com/search/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "{{ job_title }}",
+            "item": "https://salaryinsightbd.com{{ request.path }}"
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block structured_data %}
+<!-- Occupation Schema -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Occupation",
+    "name": "{{ job_title }}",
+    "description": "{{ job_title }} position in Bangladesh corporate sector",
+    "occupationLocation": {
+        "@type": "Country",
+        "name": "Bangladesh",
+        "sameAs": "https://en.wikipedia.org/wiki/Bangladesh"
+    },
+    "estimatedSalary": {
+        "@type": "MonetaryAmountDistribution",
+        "name": "{{ job_title }} Salary Distribution in Bangladesh",
+        "currency": "BDT",
+        "duration": "P1M",
+        "percentile10": "{{ stats.min|floatformat:0|default:0 }}",
+        "percentile50": "{{ stats.avg|floatformat:0|default:0 }}",
+        "percentile90": "{{ stats.max|floatformat:0|default:0 }}"
+    },
+    "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://salaryinsightbd.com{{ request.path }}"
+    }
+}
+</script>
+
+<!-- Dataset Schema for Job Title Salary Data -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": "{{ job_title }} Salary Data - Bangladesh",
+    "description": "Salary data for {{ job_title }} in Bangladesh with {{ stats.total|default:0 }} verified reports. Average: ৳{{ stats.avg|floatformat:0|default:0 }} BDT/month.",
+    "url": "https://salaryinsightbd.com{{ request.path }}",
+    "keywords": ["{{ job_title }}", "salary", "Bangladesh", "compensation"],
+    "creator": {
+        "@type": "Organization",
+        "name": "Salary Insight BD"
+    },
+    "variableMeasured": [
+        {
+            "@type": "PropertyValue",
+            "name": "Average Salary",
+            "value": "{{ stats.avg|floatformat:0|default:0 }}",
+            "unitText": "BDT per month"
+        },
+        {
+            "@type": "PropertyValue",
+            "name": "Sample Size",
+            "value": "{{ stats.total|default:0 }}",
+            "unitText": "reports"
+        }
+    ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6 md:space-y-12">
+
+    <!-- Hero Header -->
+    <section class="bg-gray-900 rounded-2xl md:rounded-3xl p-5 sm:p-8 md:p-16 text-white relative overflow-hidden shadow-2xl">
+        <div
+            class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
+        </div>
+        <div class="absolute top-0 right-0 w-64 md:w-96 h-64 md:h-96 bg-brand/20 blur-[120px] -mr-32 -mt-32"></div>
+
+        <div class="relative z-10 max-w-3xl">
+            <nav class="flex items-center gap-2 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-white/40 mb-4 md:mb-6">
+                <a href="/" class="hover:text-white transition">Home</a>
+                <span>/</span>
+                <span class="text-brand">Insight</span>
+            </nav>
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="bg-brand text-white text-[9px] md:text-[10px] px-2 py-0.5 rounded-full font-black">🔥 TRENDING</span>
+                <span class="bg-white/10 text-white/70 text-[9px] md:text-[10px] px-2 py-0.5 rounded-full font-bold">{{ stats.total|default:0 }} Reports</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl md:text-6xl font-black mb-3 md:mb-4 leading-tight">{{ job_title }} <br /><span
+                    class="text-brand">Market Pay</span></h1>
+            <p class="text-sm md:text-lg text-gray-400 font-medium">Detailed compensation analytics based on {{ stats.total|default:0 }} verified community reports across Bangladesh.</p>
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8">
+        <!-- Main Analysis -->
+        <div class="lg:col-span-8 space-y-6 md:space-y-12">
+
+            {% if stats.total %}
+            <!-- Top Stats Grid -->
+            <div class="grid grid-cols-3 gap-3 md:gap-6">
+                <div class="bg-white dark:bg-dark-card rounded-2xl md:rounded-3xl p-4 md:p-8 border border-gray-100 dark:border-dark-border shadow-sm text-center card-hover" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-10 h-10 mx-auto bg-blue-50 dark:bg-blue-900/20 rounded-xl flex items-center justify-center mb-2 md:mb-3">
+                        <i class="ri-line-chart-line text-blue-500"></i>
+                    </div>
+                    <p class="text-[8px] md:text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 md:mb-3">Average</p>
+                    <p class="text-lg md:text-4xl font-black text-gray-900 dark:text-white leading-none">৳{{ stats.avg|floatformat:0 }}</p>
+                </div>
+                <div class="bg-white dark:bg-dark-card rounded-2xl md:rounded-3xl p-4 md:p-8 border border-gray-100 dark:border-dark-border shadow-sm text-center card-hover" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-10 h-10 mx-auto bg-brand/10 dark:bg-brand/20 rounded-xl flex items-center justify-center mb-2 md:mb-3">
+                        <i class="ri-trophy-line text-brand"></i>
+                    </div>
+                    <p class="text-[8px] md:text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 md:mb-3">Highest</p>
+                    <p class="text-lg md:text-4xl font-black text-brand leading-none">৳{{ stats.max|floatformat:0 }}</p>
+                    <span class="hidden md:inline-block text-[9px] font-bold text-yellow-500 mt-1">🏆 TOP</span>
+                </div>
+                <div class="bg-white dark:bg-dark-card rounded-2xl md:rounded-3xl p-4 md:p-8 border border-gray-100 dark:border-dark-border shadow-sm text-center card-hover" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-10 h-10 mx-auto bg-gray-50 dark:bg-gray-700/20 rounded-xl flex items-center justify-center mb-2 md:mb-3">
+                        <i class="ri-arrow-down-line text-gray-500"></i>
+                    </div>
+                    <p class="text-[8px] md:text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1 md:mb-3">Lowest</p>
+                    <p class="text-lg md:text-4xl font-black text-gray-900 dark:text-white leading-none">৳{{ stats.min|floatformat:0 }}</p>
+                </div>
+            </div>
+
+            <!-- Experience Breakdown -->
+            {% if exp_breakdown %}
+            <div class="bg-white dark:bg-dark-card rounded-2xl md:rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm overflow-hidden p-5 md:p-8 space-y-5 md:space-y-8" data-aos="fade-up">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-black text-gray-800 dark:text-white text-base md:text-xl flex items-center gap-2">
+                        <i class="ri-medal-line text-yellow-500"></i> Experience Breakdown
+                    </h2>
+                    <span class="text-[9px] font-black bg-green-100 text-green-600 px-2 py-0.5 rounded-full">LEVEL UP</span>
+                </div>
+                {% for row in exp_breakdown %}
+                <div class="space-y-2">
+                    <div class="flex justify-between items-end">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 bg-gray-100 dark:bg-dark-border rounded-lg flex items-center justify-center text-[10px] font-black text-gray-600">{{ forloop.counter }}</span>
+                            <span class="text-xs font-black text-gray-700 dark:text-gray-300 uppercase">{{ row.experience_level }} Years</span>
+                        </div>
+                        <span class="text-sm font-black text-gray-900 dark:text-white">৳{{ row.avg|floatformat:0 }}</span>
+                    </div>
+                    <div class="h-2 md:h-3 bg-gray-50 dark:bg-dark rounded-full overflow-hidden border border-gray-100 dark:border-dark-border">
+                        <div class="h-full bg-gradient-to-r from-brand to-red-400 rounded-full transition-all duration-1000"
+                            style="width: {% widthratio row.avg stats.max 100 %}%"></div>
+                    </div>
+                    <p class="text-[8px] md:text-[9px] text-gray-400 font-bold uppercase tracking-widest">{{ row.count }} reports</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Company Wise Table -->
+            {% if company_breakdown %}
+            <div class="bg-white dark:bg-dark-card rounded-2xl md:rounded-3xl border border-gray-100 dark:border-dark-border shadow-sm overflow-hidden" data-aos="fade-up">
+                <div class="px-5 md:px-8 py-4 md:py-6 border-b border-gray-50 dark:border-dark-border flex items-center justify-between">
+                    <h2 class="font-black text-gray-800 dark:text-white text-base md:text-xl text-nowrap flex items-center gap-2">
+                        <i class="ri-building-2-line text-bblue"></i> Market Comparisons
+                    </h2>
+                </div>
+                <!-- Mobile Card View -->
+                <div class="block md:hidden divide-y divide-gray-100 dark:divide-dark-border">
+                    {% for row in company_breakdown %}
+                    <a href="/companies/{{ row.company__slug }}/" class="p-4 hover:bg-gray-50 dark:hover:bg-dark transition flex items-center justify-between block">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black 
+                                {% if forloop.counter <= 3 %}bg-gradient-to-br from-blue-400 to-blue-600 text-white{% else %}bg-gray-100 dark:bg-dark-border text-gray-500{% endif %}">
+                                #{{ forloop.counter }}
+                            </div>
+                            <div>
+                                <p class="text-sm font-black text-gray-800 dark:text-white">{{ row.company__name }}</p>
+                                <p class="text-[10px] text-gray-400 font-bold">{{ row.count }} Reports</p>
+                            </div>
+                        </div>
+                        <p class="font-black text-gray-900 dark:text-white">৳{{ row.avg_salary|floatformat:0 }}</p>
+                    </a>
+                    {% endfor %}
+                </div>
+                <!-- Desktop Table View -->
+                <div class="overflow-x-auto hidden md:block">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="text-[10px] font-black text-gray-400 uppercase tracking-widest bg-gray-50/30 dark:bg-dark">
+                                <th class="px-6 md:px-8 py-4">Rank</th>
+                                <th class="px-6 md:px-8 py-4">Company</th>
+                                <th class="px-6 md:px-8 py-4">Reports</th>
+                                <th class="px-6 md:px-8 py-4 text-right">Avg Monthly</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 dark:divide-dark-border">
+                            {% for row in company_breakdown %}
+                            <tr class="hover:bg-blue-50/30 dark:hover:bg-bblue/5 transition group">
+                                <td class="px-6 md:px-8 py-5">
+                                    <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black 
+                                        {% if forloop.counter <= 3 %}bg-gradient-to-br from-blue-400 to-blue-600 text-white{% else %}bg-gray-100 dark:bg-dark-border text-gray-500{% endif %}">
+                                        #{{ forloop.counter }}
+                                    </div>
+                                </td>
+                                <td class="px-6 md:px-8 py-5">
+                                    <a href="/companies/{{ row.company__slug }}/"
+                                        class="text-sm font-black text-gray-800 dark:text-white group-hover:text-brand transition block">{{ row.company__name }}</a>
+                                </td>
+                                <td class="px-6 md:px-8 py-5 text-xs text-gray-400 font-bold uppercase">{{ row.count }} reports
+                                </td>
+                                <td class="px-6 md:px-8 py-5 text-right font-black text-gray-900 dark:text-white">৳{{ row.avg_salary|floatformat:0 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            {% else %}
+            <!-- Empty State -->
+            <div class="bg-white dark:bg-dark-card rounded-2xl md:rounded-[3rem] p-8 md:p-16 text-center shadow-sm border border-dashed border-gray-200 dark:border-dark-border">
+                <div class="w-16 h-16 mx-auto bg-gray-100 dark:bg-dark-border rounded-2xl flex items-center justify-center mb-4">
+                    <i class="ri-bar-chart-box-line text-2xl text-gray-400"></i>
+                </div>
+                <h2 class="text-xl md:text-3xl font-black text-gray-800 dark:text-white mb-3">No Data Points Yet</h2>
+                <p class="text-gray-500 dark:text-gray-400 font-medium mb-6 md:mb-10 max-w-sm mx-auto text-sm md:text-base">Be the first to provide transparency for
+                    this role in the Bangladesh market.</p>
+                <div class="inline-flex items-center gap-2 mb-4">
+                    <span class="bg-yellow-100 text-yellow-600 px-2 py-0.5 rounded text-[10px] font-black">+50 XP</span>
+                    <span class="text-[10px] text-gray-400 font-bold">FOR FIRST SUBMISSION</span>
+                </div>
+                <a href="/submit/"
+                    class="block md:inline-block bg-brand text-white font-black px-8 md:px-10 py-4 md:py-5 rounded-xl md:rounded-2xl shadow-xl shadow-brand/20 btn-glow text-sm md:text-base">SUBMIT
+                    SALARY</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="lg:col-span-4 space-y-4 md:space-y-8">
+            <!-- Submit CTA -->
+            <div class="bg-gradient-to-br from-brand to-red-600 rounded-2xl md:rounded-3xl p-5 md:p-8 text-white shadow-xl shadow-brand/20 card-hover relative overflow-hidden" data-aos="fade-left">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl -mr-16 -mt-16"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="bg-yellow-400 text-yellow-900 px-2 py-0.5 rounded text-[9px] font-black">+50 XP</span>
+                    </div>
+                    <h3 class="text-xl md:text-2xl font-black mb-2">Share Your Pay</h3>
+                    <p class="text-red-50 text-xs md:text-sm mb-5 leading-relaxed opacity-90">Help professionals in this role know their market value.</p>
+                    <a href="/submit/" class="block text-center bg-white text-brand font-black py-3 rounded-xl hover:bg-red-50 transition shadow-lg text-sm">SUBMIT NOW</a>
+                </div>
+            </div>
+
+            {% if sidebar_ads %}
+            {% for ad in sidebar_ads %}
+            <div
+                class="group relative rounded-2xl md:rounded-3xl overflow-hidden border border-gray-100 dark:border-dark-border shadow-sm transition hover:shadow-xl card-hover" data-aos="fade-left">
+                <a href="/ads/click/{{ ad.id }}/" target="_blank" class="block">
+                    {% if ad.image %}
+                    <img src="{{ ad.image.url }}"
+                        class="w-full object-cover aspect-square md:aspect-video lg:aspect-square group-hover:scale-105 transition duration-500" />
+                    {% else %}
+                    <div class="aspect-square flex items-center justify-center p-6 md:p-8 text-center"
+                        style="background-color:{{ ad.bg_color|default:'#f3f4f6' }}">
+                        <p class="text-gray-800 dark:text-white font-black text-xl md:text-2xl text-center">{{ ad.brand_name }}</p>
+                    </div>
+                    {% endif %}
+                </a>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="bg-gray-100 dark:bg-dark-card border-2 border-dashed border-gray-300 dark:border-dark-border rounded-2xl md:rounded-3xl p-5 md:p-8 text-center">
+                <p class="text-gray-500 dark:text-gray-400 font-bold mb-3 text-sm md:text-base">Advertise Your Brand Here</p>
+                <a href="mailto:sajibuddin729@gmail.com" class="text-bblue font-black hover:underline text-sm">Get in Touch</a>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}
